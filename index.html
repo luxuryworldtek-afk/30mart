@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sana Özel Bir Gün 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Sacramento&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #e8435a;
+    --deep-rose: #c0253d;
+    --blush: #f7c5cc;
+    --petal: #fde8ec;
+    --gold: #d4a843;
+    --cream: #fdf6f0;
+    --deep: #1a0a0e;
+    --velvet: #2d0a14;
+    --soft-gold: #f0d080;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--deep);
+    font-family: 'Cormorant Garamond', serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* CANVAS for particles */
+  #canvas {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* SCENE CONTAINER */
+  .scene {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    z-index: 10;
+    transition: opacity 0.8s ease;
+  }
+  .scene.hidden { opacity: 0; pointer-events: none; }
+  .scene.active { opacity: 1; pointer-events: all; }
+
+  /* PROGRESS */
+  #progress-bar {
+    position: fixed; top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--rose));
+    transition: width 1s ease;
+    z-index: 100;
+    box-shadow: 0 0 10px var(--rose);
+  }
+
+  #chapter-label {
+    position: fixed; top: 12px; right: 16px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.3);
+    z-index: 100;
+    text-transform: uppercase;
+  }
+
+  /* SCENE 0 – KAPAK */
+  #scene-0 {
+    background: radial-gradient(ellipse at 50% 40%, #3d0a18 0%, #1a0508 60%, #0d0205 100%);
+  }
+
+  .envelope-wrap {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 24px;
+  }
+
+  .envelope {
+    width: 220px; height: 155px;
+    position: relative; cursor: pointer;
+    filter: drop-shadow(0 20px 60px rgba(232,67,90,0.4));
+    transition: transform 0.3s ease;
+  }
+  .envelope:hover { transform: scale(1.05); }
+  .envelope:active { transform: scale(0.97); }
+
+  .env-body {
+    width: 220px; height: 155px;
+    background: linear-gradient(160deg, #8b1a2e, #5c0d1e);
+    border-radius: 4px 4px 8px 8px;
+    position: absolute;
+    bottom: 0;
+    box-shadow: inset 0 -4px 20px rgba(0,0,0,0.3);
+    border: 1px solid rgba(212,168,67,0.3);
+  }
+
+  .env-flap-left {
+    position: absolute; bottom: 60px; left: 0;
+    width: 0; height: 0;
+    border-left: 110px solid #7a1628;
+    border-top: 95px solid transparent;
+    z-index: 2;
+  }
+  .env-flap-right {
+    position: absolute; bottom: 60px; right: 0;
+    width: 0; height: 0;
+    border-right: 110px solid #6e1422;
+    border-top: 95px solid transparent;
+    z-index: 2;
+  }
+  .env-flap-top {
+    position: absolute; top: 0; left: 0;
+    width: 220px; height: 110px;
+    background: linear-gradient(170deg, #6b1020, #4a0a18);
+    clip-path: polygon(0 0, 100% 0, 50% 80%);
+    z-index: 5;
+    transition: transform 0.6s ease, clip-path 0.6s ease;
+    transform-origin: top center;
+    border: 1px solid rgba(212,168,67,0.2);
+  }
+  .envelope.open .env-flap-top {
+    transform: rotateX(180deg);
+  }
+  .env-bottom {
+    position: absolute; bottom: 0; left: 0;
+    width: 0; height: 0;
+    border-left: 110px solid transparent;
+    border-right: 110px solid transparent;
+    border-bottom: 80px solid #4a0a18;
+    z-index: 1;
+  }
+
+  .env-heart {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -35%);
+    font-size: 32px;
+    z-index: 6;
+    animation: pulse-heart 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse-heart {
+    0%, 100% { transform: translate(-50%, -35%) scale(1); }
+    50% { transform: translate(-50%, -35%) scale(1.15); }
+  }
+
+  .kapak-title {
+    font-family: 'Sacramento', cursive;
+    font-size: 38px;
+    color: var(--soft-gold);
+    text-align: center;
+    text-shadow: 0 0 30px rgba(212,168,67,0.5);
+    letter-spacing: 2px;
+  }
+
+  .kapak-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  .tap-hint {
+    font-size: 12px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    animation: blink 2s ease-in-out infinite;
+    margin-top: 8px;
+  }
+  @keyframes blink { 0%,100%{opacity:0.3} 50%{opacity:0.8} }
+
+  /* SCENE 1 – TARİH ANLAMI */
+  #scene-1 {
+    background: radial-gradient(ellipse at 30% 60%, #1e0610 0%, #0d0308 100%);
+    padding: 32px 24px;
+    text-align: center;
+    overflow-y: auto;
+  }
+
+  .scene-inner { max-width: 380px; width: 100%; }
+
+  .roman-numeral {
+    font-family: 'Playfair Display', serif;
+    font-size: 80px;
+    color: var(--rose);
+    line-height: 1;
+    opacity: 0.15;
+    position: absolute;
+    top: 20px; left: 20px;
+  }
+
+  .section-badge {
+    display: inline-block;
+    border: 1px solid rgba(212,168,67,0.4);
+    padding: 6px 18px;
+    border-radius: 40px;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .scene-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-style: italic;
+    color: var(--cream);
+    line-height: 1.3;
+    margin-bottom: 20px;
+    text-shadow: 0 2px 20px rgba(232,67,90,0.3);
+  }
+
+  .scene-body {
+    font-size: 16px;
+    line-height: 1.9;
+    color: rgba(255,255,255,0.65);
+    font-weight: 300;
+  }
+
+  .scene-body em {
+    color: var(--blush);
+    font-style: italic;
+  }
+
+  .divider {
+    display: flex; align-items: center; gap: 12px;
+    margin: 24px 0;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212,168,67,0.4), transparent);
+  }
+  .divider-icon { color: var(--rose); font-size: 16px; }
+
+  /* SCENE 2 – QUIZ */
+  #scene-2 { background: radial-gradient(ellipse at 70% 30%, #0e1a08, #050c04 100%); }
+
+  .quiz-question {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-style: italic;
+    color: var(--cream);
+    text-align: center;
+    margin-bottom: 32px;
+    line-height: 1.4;
+    padding: 0 16px;
+  }
+
+  .quiz-options {
+    display: grid; gap: 12px;
+    width: 100%; max-width: 340px;
+  }
+
+  .quiz-opt {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    padding: 16px 20px;
+    color: rgba(255,255,255,0.7);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: left;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .quiz-opt:active { transform: scale(0.98); }
+  .quiz-opt.correct {
+    background: rgba(80,180,80,0.15);
+    border-color: rgba(80,200,80,0.5);
+    color: #90ee90;
+  }
+  .quiz-opt.wrong {
+    background: rgba(200,60,60,0.15);
+    border-color: rgba(200,80,80,0.4);
+    color: #ff9090;
+  }
+  .quiz-opt .opt-letter {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1px solid rgba(212,168,67,0.4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+
+  .quiz-feedback {
+    text-align: center;
+    font-size: 15px;
+    color: rgba(255,255,255,0.6);
+    margin-top: 20px;
+    min-height: 24px;
+    font-style: italic;
+  }
+
+  /* SCENE 3 – AŞKIN TARİHİ */
+  #scene-3 {
+    background: radial-gradient(ellipse at 50% 80%, #1a0818, #080310 100%);
+    overflow-y: auto;
+    padding: 40px 24px;
+    align-items: flex-start;
+  }
+
+  .timeline {
+    position: relative;
+    padding-left: 28px;
+    max-width: 360px;
+    width: 100%;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute; left: 8px; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, var(--rose), transparent);
+  }
+
+  .tl-item {
+    position: relative;
+    margin-bottom: 36px;
+    opacity: 0;
+    transform: translateX(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .tl-item.visible { opacity: 1; transform: translateX(0); }
+
+  .tl-dot {
+    position: absolute; left: -24px; top: 4px;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--rose);
+    box-shadow: 0 0 8px var(--rose);
+  }
+
+  .tl-year {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .tl-text {
+    font-size: 15px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.7;
+  }
+  .tl-text strong { color: var(--blush); font-weight: 400; }
+
+  /* SCENE 4 – MİNYATÜR OYUN */
+  #scene-4 { background: radial-gradient(ellipse at 50% 50%, #0a0a1e, #03030c 100%); }
+
+  .memory-title {
+    font-family: 'Sacramento', cursive;
+    font-size: 36px;
+    color: var(--soft-gold);
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .memory-sub {
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .memory-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    max-width: 320px;
+    width: 100%;
+  }
+
+  .mem-card {
+    aspect-ratio: 1;
+    background: linear-gradient(135deg, #1e0a2e, #0e0518);
+    border: 1px solid rgba(212,168,67,0.2);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .mem-card::before {
+    content: '?';
+    position: absolute;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: rgba(212,168,67,0.4);
+    transition: opacity 0.3s;
+  }
+  .mem-card .card-emoji {
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .mem-card.flipped::before { opacity: 0; }
+  .mem-card.flipped .card-emoji { opacity: 1; }
+  .mem-card.matched {
+    background: linear-gradient(135deg, rgba(232,67,90,0.2), rgba(212,168,67,0.1));
+    border-color: rgba(232,67,90,0.5);
+    box-shadow: 0 0 15px rgba(232,67,90,0.3);
+  }
+
+  .mem-status {
+    text-align: center;
+    font-size: 14px;
+    color: rgba(255,255,255,0.4);
+    margin-top: 16px;
+    letter-spacing: 1px;
+  }
+
+  /* SCENE 5 – BÜYÜK AÇIKLAMA */
+  #scene-5 {
+    background: radial-gradient(ellipse at 50% 50%, #200510, #0a0208 100%);
+    overflow-y: auto;
+    padding: 40px 24px;
+  }
+
+  .love-letter {
+    max-width: 360px;
+    width: 100%;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(212,168,67,0.15);
+    border-radius: 16px;
+    padding: 32px 28px;
+    position: relative;
+  }
+
+  .letter-header {
+    font-family: 'Sacramento', cursive;
+    font-size: 42px;
+    color: var(--rose);
+    text-align: center;
+    margin-bottom: 24px;
+    text-shadow: 0 0 30px rgba(232,67,90,0.4);
+  }
+
+  .letter-body {
+    font-size: 16px;
+    line-height: 2;
+    color: rgba(255,255,255,0.7);
+    font-weight: 300;
+  }
+  .letter-body em { color: var(--soft-gold); font-style: italic; }
+  .letter-body .highlight {
+    color: var(--blush);
+    font-style: italic;
+  }
+
+  .letter-sign {
+    font-family: 'Sacramento', cursive;
+    font-size: 32px;
+    color: var(--gold);
+    text-align: right;
+    margin-top: 24px;
+  }
+
+  /* SCENE 6 – FİNALE */
+  #scene-6 { background: #0a0308; }
+
+  .finale-wrap {
+    text-align: center;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 20px;
+  }
+
+  .big-heart {
+    font-size: 80px;
+    animation: bigpulse 2s ease-in-out infinite;
+    filter: drop-shadow(0 0 30px rgba(232,67,90,0.8));
+  }
+  @keyframes bigpulse {
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+  }
+
+  .finale-title {
+    font-family: 'Sacramento', cursive;
+    font-size: 52px;
+    color: var(--soft-gold);
+    text-shadow: 0 0 40px rgba(212,168,67,0.6);
+    line-height: 1.2;
+  }
+
+  .finale-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 2px;
+    max-width: 280px;
+    line-height: 1.7;
+    font-style: italic;
+  }
+
+  .restart-btn {
+    margin-top: 16px;
+    background: transparent;
+    border: 1px solid rgba(212,168,67,0.4);
+    color: rgba(212,168,67,0.7);
+    padding: 12px 32px;
+    border-radius: 40px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .restart-btn:hover {
+    background: rgba(212,168,67,0.1);
+    color: var(--gold);
+  }
+
+  /* NEXT BUTTON */
+  .next-btn {
+    margin-top: 32px;
+    background: linear-gradient(135deg, var(--rose), var(--deep-rose));
+    border: none;
+    color: white;
+    padding: 14px 40px;
+    border-radius: 40px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 8px 30px rgba(232,67,90,0.4);
+  }
+  .next-btn:active { transform: scale(0.97); }
+  .next-btn:hover { box-shadow: 0 12px 40px rgba(232,67,90,0.6); }
+  .next-btn:disabled { opacity: 0.3; cursor: default; }
+
+  .scroll-hint {
+    font-size: 11px;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 12px;
+    animation: blink 3s infinite;
+  }
+
+  /* REVEAL animation */
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(20px); }
+    to { opacity:1; transform: translateY(0); }
+  }
+  .reveal { animation: fadeUp 0.8s ease forwards; }
+  .reveal-delay-1 { animation-delay: 0.2s; opacity: 0; }
+  .reveal-delay-2 { animation-delay: 0.5s; opacity: 0; }
+  .reveal-delay-3 { animation-delay: 0.8s; opacity: 0; }
+  .reveal-delay-4 { animation-delay: 1.1s; opacity: 0; }
+  .reveal-delay-5 { animation-delay: 1.5s; opacity: 0; }
+
+  /* FLOWER */
+  .flower-stage {
+    display: flex; flex-direction: column; align-items: center;
+    margin: 8px 0;
+  }
+  #flower-svg { cursor: pointer; filter: drop-shadow(0 10px 30px rgba(232,67,90,0.3)); }
+
+  /* LOVE SLIDER */
+  #love-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--rose);
+    box-shadow: 0 0 12px rgba(232,67,90,0.7);
+    cursor: pointer;
+    border: 2px solid white;
+  }
+  #love-slider::-moz-range-thumb {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--rose);
+    box-shadow: 0 0 12px rgba(232,67,90,0.7);
+    cursor: pointer;
+    border: 2px solid white;
+  }
+
+  /* CANDLE */
+  .candle-item {
+    display: flex; flex-direction: column; align-items: center;
+    position: relative; cursor: pointer;
+  }
+  .candle-flame {
+    font-size: 32px;
+    animation: flicker 0.3s ease-in-out infinite alternate;
+    transition: opacity 0.5s, font-size 0.5s;
+  }
+  @keyframes flicker {
+    0% { transform: rotate(-3deg) scale(1); }
+    100% { transform: rotate(3deg) scale(1.08); }
+  }
+  .candle-body {
+    width: 22px; height: 60px;
+    background: linear-gradient(180deg, #f5e6a0, #d4a843);
+    border-radius: 4px 4px 2px 2px;
+    box-shadow: inset -3px 0 6px rgba(0,0,0,0.2);
+    margin-top: -4px;
+  }
+  .candle-base {
+    width: 28px; height: 8px;
+    background: #b8922a;
+    border-radius: 3px;
+  }
+  .candle-item.blown .candle-flame { opacity: 0; font-size: 0; }
+
+  /* Floating hearts */
+  .float-heart {
+    position: fixed;
+    font-size: 16px;
+    pointer-events: none;
+    z-index: 5;
+    animation: floatUp 3s ease-in forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity:0.8; transform:translateY(0) scale(1); }
+    100% { opacity:0; transform:translateY(-200px) scale(0.5); }
+  }
+
+  /* PHOTO GRID */
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    width: 100%;
+    max-width: 380px;
+  }
+  .photo-cell {
+    aspect-ratio: 1;
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+    border: 1px solid rgba(212,168,67,0.15);
+    transition: transform 0.3s, box-shadow 0.3s;
+    background: rgba(255,255,255,0.04);
+  }
+  .photo-cell:active { transform: scale(0.95); }
+  .photo-cell img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s;
+  }
+  .photo-cell:hover img { transform: scale(1.07); }
+  .photo-cell .photo-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.7) 100%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    display: flex; align-items: flex-end; padding: 8px;
+  }
+  .photo-cell:hover .photo-overlay { opacity: 1; }
+  .photo-cell .photo-overlay span {
+    font-size: 11px;
+    color: rgba(255,255,255,0.8);
+    font-style: italic;
+    letter-spacing: 1px;
+  }
+  .photo-cell.wide { grid-column: span 2; aspect-ratio: 2/1; }
+  .photo-placeholder {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 6px;
+    background: linear-gradient(135deg, rgba(232,67,90,0.08), rgba(212,168,67,0.06));
+  }
+  .photo-placeholder .ph-icon { font-size: 28px; opacity: 0.4; }
+  .photo-placeholder .ph-num {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.2);
+    text-transform: uppercase;
+  }
+
+  /* STAR CANVAS */
+  #star-canvas { background: transparent; }
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+<div id="progress-bar" style="width:0%"></div>
+<div id="chapter-label">I / VI</div>
+
+<!-- SCENE 0: KAPAK -->
+<div class="scene active" id="scene-0">
+  <div class="envelope-wrap">
+    <div class="kapak-title reveal reveal-delay-1">Aşşkımmmma</div>
+    <div class="kapak-sub reveal reveal-delay-2">30 Mart Anısına..</div>
+    <div class="envelope reveal reveal-delay-3" id="envelope" onclick="openEnvelope()">
+      <div class="env-body"></div>
+      <div class="env-flap-left"></div>
+      <div class="env-flap-right"></div>
+      <div class="env-bottom"></div>
+      <div class="env-flap-top"></div>
+      <div class="env-heart">💌</div>
+    </div>
+    <div class="tap-hint reveal reveal-delay-4">Zarfa dokun</div>
+  </div>
+</div>
+
+<!-- SCENE 1: GÜNÜN ANLAMI -->
+<div class="scene hidden" id="scene-1">
+  <div class="scene-inner">
+    <div class="section-badge reveal reveal-delay-1">Soru I · Sevgilime Mesaj</div>
+    <div class="scene-title reveal reveal-delay-2">Sevgilimmmmm</div>
+    <div class="scene-body reveal reveal-delay-3">
+      Sadece bugün değil, <em>birbirimizi hissedeceğimiz her gün</em> bizim için bir kutlama sebebi olsun. Hayatıma renk kattın ve katmaya devam ediyorsun bitanemm.
+      <br><br>
+      Birbirimize olan <em>saygımızı ve sevgimiz</em> asla kaybetmeyelim.
+      Yaşayacağımız her zorluğun <em>birlikte</em> üstesinden gelebileceğimizi sakın unutmayalım. 
+    </div>
+    <div class="divider"><div class="divider-icon">♥</div></div>
+    <div class="scene-body reveal reveal-delay-4">
+      Şimdi sana bir şeyler hazırladım, hadi onlara bakalım asdckljwqndcq. 
+      <br><br>
+      <em>Seni Seviyorum Sevgilim..</em>.
+    </div>
+    <button class="next-btn reveal reveal-delay-5" onclick="goScene(2)">Devam Et →</button>
+  </div>
+</div>
+
+<!-- SCENE 2: QUIZ -->
+<div class="scene hidden" id="scene-2">
+  <div class="scene-inner" style="align-items:center;display:flex;flex-direction:column;padding:0 16px">
+    <div class="section-badge reveal reveal-delay-1">Bölüm II · Sorular</div>
+    <div class="quiz-question reveal reveal-delay-2" id="quiz-q"></div>
+    <div class="quiz-options reveal reveal-delay-3" id="quiz-opts"></div>
+    <div class="quiz-feedback" id="quiz-fb"></div>
+    <button class="next-btn" id="quiz-next" onclick="nextQuiz()" disabled style="margin-top:20px">Sonraki Soru →</button>
+  </div>
+</div>
+
+<!-- SCENE 3: TİMELINE -->
+<div class="scene hidden" id="scene-3">
+  <div style="max-width:380px;width:100%;padding-top:20px;">
+    <div style="padding:0 24px 16px;text-align:center;">
+      <div class="section-badge">Bölüm III · Kronolojimiz</div>
+      <div class="scene-title" style="font-size:24px;">1 Senemiz</div>
+    </div>
+    <div class="timeline" id="timeline">
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">30 MART 2025</div>
+        <div class="tl-text"><strong>Sevgili olduğumuz gün.</strong> "O gün takvimde sıradan bir gündü <em>— ta ki sen hayatıma girene kadar."</em></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">23 NİSAN 2025</div>
+        <div class="tl-text"><strong>İlk defa beraber uzandığımız gün. </strong>Göksu Parkında geçirdiğimiz gün. Kedilerle aranın iyi olduğunu fark ettiğim gün. Yoldan geçen kediyi yolundan edip yanımıza getirdin aspdcıquwdo.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">4 HAZİRAN 2025</div>
+        <div class="tl-text"><strong>Gün Batımında</strong> çektiğimiz en tatlı <strong>(senin gibi)</strong> fotoğrafların olduğu ve senin saçını kıvırcık yaptığın <strong>(ENFESSSSTİ)</strong> gün.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">4 HAZİRAN - GÜNÜMÜZ</div>
+        <div class="tl-text">Müzeler, kafe buluşmaları, mezuniyet törenim, buz patenleri, beni evde karşıladığın günler, <strong>sayısız öpüşmeler, kucağımdaki tattttlı sevişmelerimiz, tarifsiz hisler</strong> ve dahası..</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">GÜNÜMÜZ</div>
+        <div class="tl-text">Bunlar daha hiçbir şey, İkimizin de gayretiyle daha yaşayacak tonlarca anımınız olacak yavrummmmmm.❤️❤️</div>
+      </div>
+    </div>
+    <div style="text-align:center;padding:0 24px 32px;">
+      <button class="next-btn" onclick="goScene(4)">Devam Et →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 4: MEMORY GAME -->
+<div class="scene hidden" id="scene-4">
+  <div class="memory-title reveal reveal-delay-1">Hafıza Oyunu</div>
+  <div class="memory-sub reveal reveal-delay-2">Eşleri bul</div>
+  <div class="memory-grid reveal reveal-delay-3" id="memory-grid"></div>
+  <div class="mem-status reveal reveal-delay-4" id="mem-status">Kartları eşleştir 💫</div>
+  <button class="next-btn" id="mem-next" onclick="goScene(5)" disabled style="margin-top:20px;opacity:0.3">Devam Et →</button>
+</div>
+
+<!-- SCENE 5: ÇİÇEK SULAMA -->
+<div class="scene hidden" id="scene-5" style="background: radial-gradient(ellipse at 50% 80%, #081a08, #020802 100%);">
+  <div class="scene-inner" style="text-align:center;display:flex;flex-direction:column;align-items:center;">
+    <div class="section-badge reveal reveal-delay-1">Bölüm V · Büyüyen Aşk</div>
+    <div class="scene-title reveal reveal-delay-2" style="font-size:22px;">Çiçeğe su ver, büyüsün</div>
+    <div class="flower-stage reveal reveal-delay-3">
+      <svg id="flower-svg" viewBox="0 0 200 220" width="200" height="220">
+        <!-- stem -->
+        <line id="fl-stem" x1="100" y1="220" x2="100" y2="140" stroke="#2d5a1b" stroke-width="5" stroke-linecap="round" opacity="0"/>
+        <!-- leaves -->
+        <ellipse id="fl-leaf1" cx="80" cy="175" rx="22" ry="10" fill="#3a7a24" transform="rotate(-30,80,175)" opacity="0"/>
+        <ellipse id="fl-leaf2" cx="120" cy="160" rx="22" ry="10" fill="#3a7a24" transform="rotate(30,120,160)" opacity="0"/>
+        <!-- petals -->
+        <g id="fl-petals" opacity="0" transform="translate(100,100)">
+          <ellipse cx="0" cy="-32" rx="14" ry="22" fill="#e8435a" opacity="0.9"/>
+          <ellipse cx="0" cy="-32" rx="14" ry="22" fill="#e8435a" opacity="0.9" transform="rotate(45)"/>
+          <ellipse cx="0" cy="-32" rx="14" ry="22" fill="#f06070" opacity="0.9" transform="rotate(90)"/>
+          <ellipse cx="0" cy="-32" rx="14" ry="22" fill="#e8435a" opacity="0.9" transform="rotate(135)"/>
+          <ellipse cx="0" cy="-32" rx="14" ry="22" fill="#f06070" opacity="0.9" transform="rotate(180)"/>
+          <ellipse cx="0" cy="-32" rx="14" ry="22" fill="#e8435a" opacity="0.9" transform="rotate(225)"/>
+          <ellipse cx="0" cy="-32" rx="14" ry="22" fill="#f06070" opacity="0.9" transform="rotate(270)"/>
+          <ellipse cx="0" cy="-32" rx="14" ry="22" fill="#e8435a" opacity="0.9" transform="rotate(315)"/>
+          <circle cx="0" cy="0" r="16" fill="#f0d080"/>
+          <text x="0" y="5" text-anchor="middle" font-size="14">💛</text>
+        </g>
+        <!-- water drops -->
+        <g id="fl-drops"></g>
+      </svg>
+      <div id="flower-bar-wrap" style="margin-top:8px;">
+        <div style="width:180px;height:6px;background:rgba(255,255,255,0.08);border-radius:10px;overflow:hidden;margin:0 auto;">
+          <div id="flower-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#4a9,#8ef);border-radius:10px;transition:width 0.4s;"></div>
+        </div>
+        <div id="flower-pct" style="font-size:11px;color:rgba(255,255,255,0.3);letter-spacing:2px;margin-top:6px;">0%</div>
+      </div>
+    </div>
+    <div id="flower-hint" style="font-size:13px;color:rgba(255,255,255,0.35);letter-spacing:2px;text-transform:uppercase;margin-top:4px;animation:blink 2s infinite;">Çiçeğe dokun 💧</div>
+    <button class="next-btn" id="flower-next" onclick="goScene(6)" disabled style="margin-top:20px;opacity:0.3">Devam Et →</button>
+  </div>
+</div>
+
+<!-- SCENE 6: YILDIZ HARİTASI -->
+<div class="scene hidden" id="scene-6" style="background:#000510;">
+  <div style="text-align:center;width:100%;display:flex;flex-direction:column;align-items:center;">
+    <div class="section-badge reveal reveal-delay-1" style="position:relative;z-index:20;">Bölüm VI · Takımyıldız</div>
+    <div class="scene-title reveal reveal-delay-2" style="font-size:20px;position:relative;z-index:20;">Yıldızları birleştir ✦</div>
+    <div style="position:relative;width:100%;max-width:380px;">
+      <canvas id="star-canvas" width="380" height="320" style="display:block;margin:0 auto;cursor:pointer;touch-action:none;"></canvas>
+    </div>
+    <div id="star-hint" style="font-size:12px;color:rgba(255,255,255,0.3);letter-spacing:2px;text-transform:uppercase;margin-top:4px;animation:blink 2s infinite;position:relative;z-index:20;">Yıldızlara sırayla dokun</div>
+    <div id="star-msg" style="font-size:14px;color:var(--soft-gold);letter-spacing:1px;min-height:20px;margin-top:4px;font-style:italic;position:relative;z-index:20;"></div>
+    <button class="next-btn" id="star-next" onclick="goScene(7)" disabled style="margin-top:16px;opacity:0.3;position:relative;z-index:20;">Devam Et →</button>
+  </div>
+</div>
+
+<!-- SCENE 7: SEVGİ ÖLÇERİ -->
+<div class="scene hidden" id="scene-7" style="background:radial-gradient(ellipse at 50% 50%, #1a0520, #06020c 100%);">
+  <div class="scene-inner" style="text-align:center;display:flex;flex-direction:column;align-items:center;">
+    <div class="section-badge reveal reveal-delay-1">Bölüm VII · Sevgi Ölçer</div>
+    <div class="scene-title reveal reveal-delay-2" style="font-size:22px;">Aşk Ölçer</div>
+    <div id="love-meter-display" style="font-size:72px;margin:8px 0;transition:all 0.3s;filter:drop-shadow(0 0 20px rgba(232,67,90,0.5));">💔</div>
+    <div id="love-meter-label" style="font-family:'Sacramento',cursive;font-size:28px;color:var(--rose);margin-bottom:16px;min-height:36px;transition:all 0.3s;">Hâlâ düşünüyorum...</div>
+    <div style="width:100%;max-width:300px;padding:0 8px;">
+      <input type="range" id="love-slider" min="0" max="100" value="0"
+        style="width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:10px;background:linear-gradient(90deg,var(--rose) 0%,rgba(255,255,255,0.1) 0%);outline:none;cursor:pointer;"
+        oninput="updateLoveMeter(this.value)">
+    </div>
+    <div id="love-pct-label" style="font-size:11px;color:rgba(255,255,255,0.25);letter-spacing:3px;margin-top:8px;">0%</div>
+    <div id="love-response" style="font-size:15px;color:rgba(255,255,255,0.55);font-style:italic;line-height:1.7;margin-top:16px;min-height:48px;max-width:300px;padding:0 8px;transition:all 0.4s;"></div>
+    <button class="next-btn" id="love-next" onclick="goScene(8)" disabled style="margin-top:24px;opacity:0.3;">Devam Et →</button>
+  </div>
+</div>
+
+<!-- SCENE 8: MUM SÖNDÜRME -->
+<div class="scene hidden" id="scene-8" style="background:radial-gradient(ellipse at 50% 60%, #1a0e04, #080400 100%);">
+  <div class="scene-inner" style="text-align:center;display:flex;flex-direction:column;align-items:center;">
+    <div class="section-badge reveal reveal-delay-1">Bölüm VIII · Bir Dilek Tut</div>
+    <div class="scene-title reveal reveal-delay-2" style="font-size:22px;margin-bottom:8px;">Dilek tut, mumu söndür</div>
+    <div class="scene-body reveal reveal-delay-3" style="font-size:14px;margin-bottom:24px;max-width:280px;">Kalbinden bir dilek tut ve muma üflemek için <em>ekrana hızlıca dokun</em></div>
+    <div id="candles-wrap" style="display:flex;gap:20px;align-items:flex-end;justify-content:center;margin-bottom:16px;"></div>
+    <div id="blow-hint" style="font-size:12px;color:rgba(255,255,255,0.3);letter-spacing:2px;text-transform:uppercase;animation:blink 2s infinite;">Ekrana hızlı hızlı dokun</div>
+    <div id="blow-progress" style="width:200px;height:5px;background:rgba(255,255,255,0.07);border-radius:10px;overflow:hidden;margin:12px auto 0;">
+      <div id="blow-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#f0d080,#fff8dc);border-radius:10px;transition:width 0.2s;"></div>
+    </div>
+    <div id="candle-msg" style="font-size:15px;color:var(--soft-gold);font-style:italic;min-height:24px;margin-top:12px;"></div>
+    <button class="next-btn" id="candle-next" onclick="goScene(9)" disabled style="margin-top:20px;opacity:0.3;">Mektuba Geç →</button>
+  </div>
+</div>
+
+<!-- SCENE 9: FOTOĞRAF GALERİSİ -->
+<div class="scene hidden" id="scene-9" style="background:radial-gradient(ellipse at 50% 30%, #1a0a1e, #080210 100%);overflow-y:auto;padding:20px 16px 40px;">
+  <div style="max-width:400px;width:100%;display:flex;flex-direction:column;align-items:center;">
+    <div class="section-badge reveal reveal-delay-1">Bölüm IX · Bizim Anlarımız</div>
+    <div class="scene-title reveal reveal-delay-2" style="font-size:22px;text-align:center;margin-bottom:6px;">Fotoğraflara dokun 📸</div>
+    <div class="scene-body reveal reveal-delay-3" style="font-size:13px;text-align:center;margin-bottom:20px;color:rgba(255,255,255,0.35);letter-spacing:1px;">Her kare, seninle yazılan bir hikâye</div>
+
+    <div class="photo-grid reveal reveal-delay-3" id="photo-grid"></div>
+
+    <!-- Lightbox -->
+    <div id="lightbox" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.92);z-index:200;align-items:center;justify-content:center;flex-direction:column;">
+      <div id="lb-caption" style="font-family:'Sacramento',cursive;font-size:28px;color:var(--soft-gold);text-align:center;margin-bottom:16px;padding:0 24px;text-shadow:0 0 20px rgba(212,168,67,0.5);"></div>
+      <img id="lb-img" src="" style="max-width:90vw;max-height:60vh;border-radius:12px;object-fit:cover;box-shadow:0 20px 60px rgba(0,0,0,0.8);border:1px solid rgba(212,168,67,0.2);">
+      <div id="lb-note" style="font-family:'Cormorant Garamond',serif;font-size:15px;color:rgba(255,255,255,0.5);text-align:center;margin-top:16px;font-style:italic;padding:0 32px;line-height:1.7;"></div>
+      <button onclick="closeLightbox()" style="margin-top:24px;background:transparent;border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.5);padding:10px 28px;border-radius:30px;font-family:'Cormorant Garamond',serif;font-size:14px;letter-spacing:2px;cursor:pointer;">Kapat ✕</button>
+    </div>
+
+    <button class="next-btn" style="margin-top:28px;" onclick="goScene(10)">Mektuba Geç →</button>
+  </div>
+</div>
+
+<!-- SCENE 10: AŞK MEKTUBU -->
+<div class="scene hidden" id="scene-10">
+  <div class="love-letter">
+    <div class="letter-header reveal reveal-delay-1">Sevgilim,</div>
+    <div class="letter-body reveal reveal-delay-2">
+      Bugün seninle geçirdiğim her anı düşünüyorum.
+      <br><br>
+      Sevgililer Günü yalnızca bir tarih değil —
+      <span class="highlight">seninle olan her sıradan anın</span> kutlanmasıdır benim için.
+      <br><br>
+      Sabahları birbirimizi öperek uyandırdığımız o an.
+      Bir şey anlatırken gözlerinin parladığı o an.
+      Ve yalnızca sen olduğun için güzel olan her an.
+      <br><br>
+      Bugün, dünyaya şunu söylemek istiyorum:<br>
+      <em>Sen benim en büyük maceram ve en huzurlu yerimsin.</em>
+    </div>
+    <div class="letter-sign reveal reveal-delay-3">Seninle, her zaman ✦</div>
+    <div style="text-align:center;margin-top:28px;">
+      <button class="next-btn reveal reveal-delay-4" onclick="goScene(11)">Son Sürpriz →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCENE 11: FİNALE -->
+<div class="scene hidden" id="scene-11">
+  <div class="finale-wrap">
+    <div class="big-heart reveal reveal-delay-1">❤️</div>
+    <div class="finale-title reveal reveal-delay-2">Seninle<br>Her Gün</div>
+    <div class="finale-sub reveal reveal-delay-3">
+      Sevgililer Günü bir kez gelir ama<br>
+      <em>sen her gün benim yavvrumsunnn.</em>
+    </div>
+    <div class="finale-sub reveal reveal-delay-4" style="font-size:14px;margin-top:-8px;color:rgba(255,255,255,0.3)">
+      — Emre 💌
+    </div>
+    <button class="restart-btn reveal reveal-delay-5" onclick="restart()">Baştan Başla</button>
+  </div>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────
+let currentScene = 0;
+const totalScenes = 12;
+
+// ─── CANVAS PARTICLES ────────────────────────────────────────────
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+function createParticle() {
+  return {
+    x: Math.random() * canvas.width,
+    y: canvas.height + 20,
+    vx: (Math.random() - 0.5) * 0.5,
+    vy: -(Math.random() * 1.5 + 0.5),
+    size: Math.random() * 4 + 1,
+    opacity: Math.random() * 0.4 + 0.1,
+    type: Math.random() > 0.5 ? 'heart' : 'dot',
+    color: ['#e8435a','#d4a843','#f7c5cc','#ffffff'][Math.floor(Math.random()*4)]
+  };
+}
+
+function drawHeart(x, y, size, opacity, color) {
+  ctx.save();
+  ctx.globalAlpha = opacity;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y + size/4);
+  ctx.bezierCurveTo(x, y - size/4, x - size, y - size/4, x - size, y + size/4);
+  ctx.bezierCurveTo(x - size, y + size*0.75, x, y + size*1.2, x, y + size*1.2);
+  ctx.bezierCurveTo(x, y + size*1.2, x + size, y + size*0.75, x + size, y + size/4);
+  ctx.bezierCurveTo(x + size, y - size/4, x, y - size/4, x, y + size/4);
+  ctx.fill();
+  ctx.restore();
+}
+
+function animCanvas() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if (particles.length < 30 && Math.random() < 0.05) particles.push(createParticle());
+  particles = particles.filter(p => p.y > -50);
+  particles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.type === 'heart') {
+      drawHeart(p.x, p.y, p.size, p.opacity, p.color);
+    } else {
+      ctx.save();
+      ctx.globalAlpha = p.opacity;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size/2, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }
+  });
+  requestAnimationFrame(animCanvas);
+}
+animCanvas();
+
+// ─── FLOATING HEARTS ON TAP ──────────────────────────────────────
+document.addEventListener('touchstart', spawnFloatingHeart);
+document.addEventListener('click', spawnFloatingHeart);
+
+function spawnFloatingHeart(e) {
+  const x = e.touches ? e.touches[0].clientX : e.clientX;
+  const y = e.touches ? e.touches[0].clientY : e.clientY;
+  const hearts = ['💗','💕','💖','✨','🌹','💝'];
+  const h = document.createElement('div');
+  h.className = 'float-heart';
+  h.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+  h.style.left = x + 'px';
+  h.style.top = y + 'px';
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 3000);
+}
+
+// ─── SCENE MANAGEMENT ─────────────────────────────────────────────
+function goScene(n) {
+  const prev = document.getElementById('scene-' + currentScene);
+  const next = document.getElementById('scene-' + n);
+  if (!next) return;
+  prev.classList.remove('active');
+  prev.classList.add('hidden');
+  next.classList.remove('hidden');
+  next.classList.add('active');
+  currentScene = n;
+  updateProgress();
+  if (n === 2) initQuiz();
+  if (n === 3) initTimeline();
+  if (n === 4) initMemory();
+  if (n === 5) initFlower();
+  if (n === 6) initStars();
+  if (n === 7) initLoveMeter();
+  if (n === 8) initCandles();
+  if (n === 9) initPhotoGrid();
+  if (n === 11) fireworks();
+}
+
+function updateProgress() {
+  const pct = (currentScene / (totalScenes - 1)) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+  const labels = ['I / XI','II / XI','III / XI','IV / XI','V / XI','VI / XI','VII / XI','VIII / XI','IX / XI','X / XI','XI / XI','✦'];
+  document.getElementById('chapter-label').textContent = labels[currentScene] || '';
+}
+
+// ─── ENVELOPE ─────────────────────────────────────────────────────
+function openEnvelope() {
+  const env = document.getElementById('envelope');
+  env.classList.add('open');
+  setTimeout(() => goScene(1), 800);
+}
+
+// ─── QUIZ ──────────────────────────────────────────────────────────
+const questions = [
+  {
+    q: "İlk Tatlımızı Nerede Yedik?",
+    opts: ["Kafede","Parkta","Karanfil Sokakta","Evde"],
+    correct: 1,
+    feedback: "Evettt!"
+  },
+  {
+    q: "🦭 Emojisinden Önce Bana Hangi Emojiyi Atıyordun?",
+    opts: ["✨","🐍","🫂","🐇"],
+    correct: 3,
+    feedback: "🐇🐇"
+  },
+  {
+    q: "İlk Buluştuğumuz Kafenin İsmi?",
+    opts: ["Cafe Rita","Cafe Boss","Cafe Bistro","Cafe Karanfil"],
+    correct: 1,
+    feedback: "OOFFFFF O GÜN AŞŞIRI HOŞUMA GİTTİNN."
+  }
+];
+let qIdx = 0, answered = false;
+
+function initQuiz() {
+  qIdx = 0;
+  renderQuiz();
+}
+
+function renderQuiz() {
+  answered = false;
+  const q = questions[qIdx];
+  document.getElementById('quiz-q').textContent = q.q;
+  document.getElementById('quiz-fb').textContent = '';
+  document.getElementById('quiz-next').disabled = true;
+  const opts = document.getElementById('quiz-opts');
+  opts.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.opts.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span>${o}`;
+    btn.onclick = () => answerQuiz(i, btn, q);
+    opts.appendChild(btn);
+  });
+}
+
+function answerQuiz(i, btn, q) {
+  if (answered) return;
+  answered = true;
+  const allBtns = document.querySelectorAll('.quiz-opt');
+  allBtns.forEach((b, idx) => {
+    if (idx === q.correct) b.classList.add('correct');
+    else if (idx === i && i !== q.correct) b.classList.add('wrong');
+    b.disabled = true;
+  });
+  document.getElementById('quiz-fb').textContent = q.feedback;
+  document.getElementById('quiz-next').disabled = false;
+}
+
+function nextQuiz() {
+  qIdx++;
+  if (qIdx < questions.length) {
+    renderQuiz();
+    document.getElementById('quiz-next').disabled = true;
+  } else {
+    goScene(3);
+  }
+}
+
+// ─── TIMELINE ─────────────────────────────────────────────────────
+function initTimeline() {
+  const items = document.querySelectorAll('.tl-item');
+  items.forEach((item, i) => {
+    setTimeout(() => item.classList.add('visible'), 300 + i * 400);
+  });
+}
+
+// ─── MEMORY GAME ──────────────────────────────────────────────────
+const memEmojis = ['🐍','🖤','🐇','🍓','🌹','🦭','🐡','❤‍🔥'];
+let memCards = [], flipped = [], matched = 0, canFlip = true;
+
+function initMemory() {
+  matched = 0; flipped = []; canFlip = true;
+  const pairs = [...memEmojis, ...memEmojis];
+  for (let i = pairs.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
+  }
+  const grid = document.getElementById('memory-grid');
+  grid.innerHTML = '';
+  memCards = [];
+  pairs.forEach((emoji, idx) => {
+    const card = document.createElement('div');
+    card.className = 'mem-card';
+    card.innerHTML = `<span class="card-emoji">${emoji}</span>`;
+    card.dataset.emoji = emoji;
+    card.dataset.idx = idx;
+    card.onclick = () => flipCard(card, emoji);
+    grid.appendChild(card);
+    memCards.push(card);
+  });
+  document.getElementById('mem-status').textContent = 'Kartları eşleştir 💫';
+  document.getElementById('mem-next').disabled = true;
+  document.getElementById('mem-next').style.opacity = '0.3';
+}
+
+function flipCard(card, emoji) {
+  if (!canFlip || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+  card.classList.add('flipped');
+  flipped.push(card);
+  if (flipped.length === 2) {
+    canFlip = false;
+    if (flipped[0].dataset.emoji === flipped[1].dataset.emoji) {
+      flipped.forEach(c => c.classList.add('matched'));
+      matched++;
+      flipped = [];
+      canFlip = true;
+      if (matched === memEmojis.length) {
+        document.getElementById('mem-status').textContent = 'Harika! Hepsini buldun! 🎉';
+        document.getElementById('mem-next').disabled = false;
+        document.getElementById('mem-next').style.opacity = '1';
+      } else {
+        document.getElementById('mem-status').textContent = `${matched} / ${memEmojis.length} eşleşti ✨`;
+      }
+    } else {
+      setTimeout(() => {
+        flipped.forEach(c => c.classList.remove('flipped'));
+        flipped = [];
+        canFlip = true;
+      }, 1000);
+    }
+  }
+}
+
+// ─── FIREWORKS ────────────────────────────────────────────────────
+function fireworks() {
+  let count = 0;
+  const interval = setInterval(() => {
+    if (count++ > 20) { clearInterval(interval); return; }
+    const x = Math.random() * window.innerWidth;
+    const y = Math.random() * window.innerHeight * 0.7;
+    for (let i = 0; i < 6; i++) {
+      const p = { x, y,
+        vx: (Math.random()-0.5)*4,
+        vy: (Math.random()-0.5)*4,
+        size: Math.random()*3+1,
+        opacity: 1, type: 'dot',
+        color: ['#e8435a','#d4a843','#f7c5cc','#ff85a1','#fff'][Math.floor(Math.random()*5)]
+      };
+      particles.push(p);
+    }
+  }, 200);
+}
+
+// ─── FLOWER WATERING ──────────────────────────────────────────────
+let flowerLevel = 0;
+function initFlower() {
+  flowerLevel = 0;
+  updateFlowerVisual(0);
+  document.getElementById('flower-next').disabled = true;
+  document.getElementById('flower-next').style.opacity = '0.3';
+  document.getElementById('flower-hint').style.display = 'block';
+  const svg = document.getElementById('flower-svg');
+  svg.onclick = waterFlower;
+  svg.addEventListener('touchstart', waterFlower, {passive:true});
+}
+
+function waterFlower(e) {
+  if (e) e.stopPropagation();
+  if (flowerLevel >= 100) return;
+  flowerLevel = Math.min(100, flowerLevel + 14);
+  updateFlowerVisual(flowerLevel);
+  // spawn water drop on canvas
+  const rect = document.getElementById('flower-svg').getBoundingClientRect();
+  spawnWaterDrop(rect.left + rect.width/2, rect.top + rect.height*0.8);
+  if (flowerLevel >= 100) {
+    document.getElementById('flower-hint').style.display = 'none';
+    document.getElementById('flower-next').disabled = false;
+    document.getElementById('flower-next').style.opacity = '1';
+  }
+}
+
+function updateFlowerVisual(pct) {
+  const stem = document.getElementById('fl-stem');
+  const leaf1 = document.getElementById('fl-leaf1');
+  const leaf2 = document.getElementById('fl-leaf2');
+  const petals = document.getElementById('fl-petals');
+  const bar = document.getElementById('flower-bar');
+  const pctLabel = document.getElementById('flower-pct');
+  bar.style.width = pct + '%';
+  pctLabel.textContent = Math.round(pct) + '%';
+  stem.setAttribute('opacity', Math.min(1, pct/30));
+  leaf1.setAttribute('opacity', Math.min(1, (pct-20)/30));
+  leaf2.setAttribute('opacity', Math.min(1, (pct-35)/30));
+  petals.setAttribute('opacity', Math.min(1, (pct-50)/50));
+  const scale = 0.3 + (pct/100)*0.7;
+  petals.setAttribute('transform', `translate(100,100) scale(${scale})`);
+}
+
+function spawnWaterDrop(x, y) {
+  for (let i = 0; i < 3; i++) {
+    particles.push({
+      x: x + (Math.random()-0.5)*20,
+      y: y,
+      vx: (Math.random()-0.5)*1.5,
+      vy: Math.random()*2+1,
+      size: Math.random()*4+2,
+      opacity: 0.8,
+      type: 'dot',
+      color: '#4af'
+    });
+  }
+}
+
+// ─── STAR CONSTELLATION ───────────────────────────────────────────
+let starCtx, starPoints, starTapped, starComplete;
+const heartStarPositions = [
+  {x:190, y:80}, {x:230, y:50}, {x:270, y:55}, {x:300, y:80},
+  {x:310, y:120},{x:280, y:160},{x:240, y:200},{x:190, y:240},
+  {x:140, y:200},{x:100, y:160},{x:70, y:120}, {x:80, y:80},
+  {x:110, y:55}, {x:150, y:50}, {x:190, y:80}
+];
+
+function initStars() {
+  const c = document.getElementById('star-canvas');
+  starCtx = c.getContext('2d');
+  c.width = Math.min(380, window.innerWidth);
+  c.height = 320;
+  starPoints = heartStarPositions.map((p,i) => ({
+    x: p.x * (c.width/380), y: p.y,
+    tapped: false, idx: i
+  }));
+  starTapped = 0; starComplete = false;
+  drawStars();
+  c.onclick = handleStarTap;
+  c.addEventListener('touchstart', handleStarTap, {passive:true});
+  document.getElementById('star-next').disabled = true;
+  document.getElementById('star-next').style.opacity = '0.3';
+  document.getElementById('star-msg').textContent = '';
+}
+
+function drawStars() {
+  const c = document.getElementById('star-canvas');
+  if (!starCtx) return;
+  starCtx.clearRect(0,0,c.width,c.height);
+  // background stars
+  for (let i = 0; i < 60; i++) {
+    const bx = (i * 73 + 17) % c.width;
+    const by = (i * 47 + 31) % c.height;
+    starCtx.globalAlpha = 0.15 + Math.sin(Date.now()*0.001+i)*0.1;
+    starCtx.fillStyle = '#fff';
+    starCtx.beginPath();
+    starCtx.arc(bx, by, 0.8, 0, Math.PI*2);
+    starCtx.fill();
+  }
+  starCtx.globalAlpha = 1;
+  // draw lines between tapped stars
+  if (starTapped > 1) {
+    starCtx.strokeStyle = 'rgba(212,168,67,0.5)';
+    starCtx.lineWidth = 1.5;
+    starCtx.setLineDash([4,4]);
+    starCtx.beginPath();
+    for (let i = 0; i < starTapped; i++) {
+      const p = starPoints[i];
+      if (i===0) starCtx.moveTo(p.x, p.y); else starCtx.lineTo(p.x, p.y);
+    }
+    starCtx.stroke();
+    starCtx.setLineDash([]);
+  }
+  // draw star points
+  starPoints.slice(0, -1).forEach((p, i) => {
+    const active = i < starTapped;
+    const next = i === starTapped;
+    starCtx.beginPath();
+    starCtx.arc(p.x, p.y, next ? 10 : active ? 7 : 5, 0, Math.PI*2);
+    starCtx.fillStyle = active ? '#f0d080' : next ? 'rgba(212,168,67,0.6)' : 'rgba(255,255,255,0.2)';
+    starCtx.fill();
+    if (next) {
+      starCtx.strokeStyle = 'rgba(212,168,67,0.8)';
+      starCtx.lineWidth = 2;
+      starCtx.stroke();
+    }
+    starCtx.fillStyle = '#fff';
+    starCtx.font = '10px serif';
+    starCtx.textAlign = 'center';
+    if (!active && !next) starCtx.fillStyle = 'rgba(255,255,255,0.3)';
+    starCtx.fillText(active ? '★' : (i+1), p.x, p.y+4);
+  });
+}
+
+function handleStarTap(e) {
+  if (starComplete) return;
+  const c = document.getElementById('star-canvas');
+  const rect = c.getBoundingClientRect();
+  const ex = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+  const ey = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+  if (starTapped >= starPoints.length - 1) return;
+  const target = starPoints[starTapped];
+  const dist = Math.hypot(ex - target.x, ey - target.y);
+  if (dist < 30) {
+    starPoints[starTapped].tapped = true;
+    starTapped++;
+    if (starTapped >= starPoints.length - 1) {
+      starComplete = true;
+      document.getElementById('star-msg').textContent = 'Kalbini göklere yazdın 💛';
+      document.getElementById('star-hint').style.display = 'none';
+      document.getElementById('star-next').disabled = false;
+      document.getElementById('star-next').style.opacity = '1';
+      fireworks();
+    } else {
+      document.getElementById('star-msg').textContent = `${starTapped} / ${starPoints.length-1} yıldız ✦`;
+    }
+    drawStars();
+  }
+}
+setInterval(() => { if (document.getElementById('scene-6').classList.contains('active')) drawStars(); }, 50);
+
+// ─── LOVE METER ───────────────────────────────────────────────────
+let loveMeterDone = false;
+function initLoveMeter() {
+  loveMeterDone = false;
+  document.getElementById('love-slider').value = 0;
+  updateLoveMeter(0);
+  document.getElementById('love-next').disabled = true;
+  document.getElementById('love-next').style.opacity = '0.3';
+}
+
+function updateLoveMeter(val) {
+  val = parseInt(val);
+  const slider = document.getElementById('love-slider');
+  slider.style.background = `linear-gradient(90deg, var(--rose) ${val}%, rgba(255,255,255,0.1) ${val}%)`;
+  document.getElementById('love-pct-label').textContent = val + '%';
+  const emojis = ['💔','🩶','🤍','🩷','💗','💓','💕','💖','💝','❤️','❤️‍🔥'];
+  const labels = ['Hâlâ düşünüyorum...','Belki biraz?','Fena değil...','Isınıyoruz!','Evet, seviyorum','Çok seviyorum!','Bayılıyorum sana!','Delicesine!','Sonsuza dek!','Sen her şeyimsin!','Sonsuz ve öte! ∞'];
+  const responses = [
+    '','Adım adım yaklaşıyorum... 👀','Kalbim mırıldanıyor.','Bir şeyler hissediyorum...','Her sabah seni düşünüyorum.','Yanında olmak istiyorum.','Gülüşün aklımı başımdan alıyor.','Seninle her şey güzel.','Sonsuzluğa kadar böyle kalmasını istiyorum.','Sen olmadan düşünemiyorum bile.','Kelimeler kifayetsiz kalıyor...'
+  ];
+  const idx = Math.min(10, Math.floor(val/10));
+  document.getElementById('love-meter-display').textContent = emojis[idx];
+  document.getElementById('love-meter-label').textContent = labels[idx];
+  document.getElementById('love-response').textContent = responses[idx];
+  if (val >= 80 && !loveMeterDone) {
+    loveMeterDone = true;
+    document.getElementById('love-next').disabled = false;
+    document.getElementById('love-next').style.opacity = '1';
+  }
+}
+
+// ─── CANDLE BLOW ──────────────────────────────────────────────────
+let candlesBlown, candleTotal, blowPower, blowInterval2;
+function initCandles() {
+  candlesBlown = 0; candleTotal = 5; blowPower = 0;
+  clearInterval(blowInterval2);
+  const wrap = document.getElementById('candles-wrap');
+  wrap.innerHTML = '';
+  for (let i = 0; i < candleTotal; i++) {
+    const item = document.createElement('div');
+    item.className = 'candle-item';
+    item.id = 'candle-' + i;
+    item.innerHTML = `<div class="candle-flame" id="flame-${i}">🔥</div><div class="candle-body"></div><div class="candle-base"></div>`;
+    wrap.appendChild(item);
+  }
+  document.getElementById('blow-bar').style.width = '0%';
+  document.getElementById('candle-msg').textContent = '';
+  document.getElementById('candle-next').disabled = true;
+  document.getElementById('candle-next').style.opacity = '0.3';
+  document.getElementById('blow-hint').style.display = 'block';
+
+  // tap to blow
+  document.getElementById('candles-wrap').addEventListener('click', tapBlow);
+  document.getElementById('candles-wrap').addEventListener('touchstart', tapBlow, {passive:true});
+  document.addEventListener('click', tapBlow2);
+
+  // decay blow power
+  blowInterval2 = setInterval(() => {
+    blowPower = Math.max(0, blowPower - 3);
+    document.getElementById('blow-bar').style.width = blowPower + '%';
+    if (blowPower >= 100) extinguishCandle();
+  }, 80);
+}
+
+function tapBlow2(e) {
+  if (currentScene !== 8) return;
+  tapBlow(e);
+}
+
+function tapBlow(e) {
+  if (candlesBlown >= candleTotal) return;
+  blowPower = Math.min(100, blowPower + 25);
+  document.getElementById('blow-bar').style.width = blowPower + '%';
+  if (blowPower >= 100) extinguishCandle();
+}
+
+function extinguishCandle() {
+  if (candlesBlown >= candleTotal) return;
+  blowPower = 0;
+  document.getElementById('blow-bar').style.width = '0%';
+  const c = document.getElementById('candle-' + candlesBlown);
+  if (c) c.classList.add('blown');
+  candlesBlown++;
+  if (candlesBlown >= candleTotal) {
+    document.getElementById('blow-hint').style.display = 'none';
+    document.getElementById('candle-msg').textContent = 'Dileğin kalbine yazıldı 🌙✨';
+    document.getElementById('candle-next').disabled = false;
+    document.getElementById('candle-next').style.opacity = '1';
+    clearInterval(blowInterval2);
+  } else {
+    document.getElementById('candle-msg').textContent = `${candlesBlown} / ${candleTotal} söndürüldü 💨`;
+  }
+}
+
+
+
+
+// ─── PHOTO GALLERY ────────────────────────────────────────────────
+// Her src alanına şunu yaz: 'data:image/jpeg;base64,BURAYA_BASE64_KOD'
+const photos = [
+  { src: 'fotograflar/1.jpg', caption: 'İlk Anımız 🌹',      note: 'Seninle geçirdiğim ilk o an...', wide: true },
+  { src: 'fotograflar/2.jpg', caption: 'Beraber ✨',           note: 'Her fotoğraf bir hatıra.' },
+  { src: 'fotograflar/3.jpg', caption: 'Gülüşün 💛',          note: 'Bu gülüş benim için her şey.' },
+  { src: 'fotograflar/4.jpg', caption: 'Seninle 🌙',          note: 'Her an seninle güzel.' },
+  { src: 'fotograflar/5.jpg', caption: 'Hep Böyle 💕',        note: 'Sonsuza kadar.' },
+  { src: 'fotograflar/6.jpg', caption: 'Kalbimde 🔥',         note: 'Unutamadığım bir an.' },
+  { src: 'fotograflar/7.jpg', caption: 'Bizim Anımız 💌',     note: 'Sen ve ben.', wide: true },
+  { src: 'fotograflar/8.jpg', caption: 'Her Zaman ❤️',        note: 'Seninle her yer güzel.' },
+  { src: 'fotograflar/9.jpg', caption: 'Güzel Günler 🌸',     note: 'Seninle geçen her gün.' },
+  { src: 'fotograflar/10.jpg', caption: 'Mutluluğum 🦋',       note: 'Gözlerin parladığında...' },
+  { src: 'fotograflar/11.jpg', caption: 'Sonsuzluk ∞',         note: 'Bitmesini istemediğim an.', wide: true },
+  { src: 'fotograflar/12.jpg', caption: 'Sadece Sen 💗',        note: 'Dünyada yalnızca sen.' },
+  { src: 'fotograflar/13.jpg', caption: 'Seninleyim 🌟',       note: 'Her zaman, her yerde.' },
+];
+
+function initPhotoGrid() {
+  const grid = document.getElementById('photo-grid');
+  grid.innerHTML = '';
+  photos.forEach((photo, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'photo-cell' + (photo.wide ? ' wide' : '');
+    if (photo.src && photo.src.length > 10) {
+      cell.innerHTML = `
+        <img src="${photo.src}" alt="${photo.caption}" loading="lazy">
+        <div class="photo-overlay"><span>${photo.caption}</span></div>
+      `;
+    } else {
+      cell.innerHTML = `
+        <div class="photo-placeholder">
+          <div class="ph-icon">📷</div>
+          <div class="ph-num">Fotoğraf ${i + 1}</div>
+        </div>
+        <div class="photo-overlay"><span>${photo.caption}</span></div>
+      `;
+    }
+    cell.onclick = () => openLightbox(photo, i);
+    grid.appendChild(cell);
+  });
+}
+
+function openLightbox(photo, i) {
+  const lb = document.getElementById('lightbox');
+  lb.style.display = 'flex';
+  document.getElementById('lb-caption').textContent = photo.caption;
+  document.getElementById('lb-note').textContent = photo.note || '';
+  const img = document.getElementById('lb-img');
+  if (photo.src && photo.src.length > 10) {
+    img.src = photo.src;
+    img.style.display = 'block';
+  } else {
+    img.style.display = 'none';
+  }
+  for (let j = 0; j < 5; j++) {
+    setTimeout(() => {
+      particles.push({
+        x: Math.random() * window.innerWidth,
+        y: window.innerHeight,
+        vx: (Math.random()-0.5)*1.5,
+        vy: -(Math.random()*2+1),
+        size: Math.random()*5+2,
+        opacity: 0.6, type: 'heart',
+        color: ['#e8435a','#f7c5cc','#d4a843'][Math.floor(Math.random()*3)]
+      });
+    }, j * 100);
+  }
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').style.display = 'none';
+}
+
+function restart() {
+  goScene(0);
+  document.getElementById('envelope').classList.remove('open');
+}
+</script>
+</body>
+</html>
